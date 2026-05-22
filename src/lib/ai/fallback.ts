@@ -27,13 +27,13 @@ export function fallbackCopy(input: GenerateInput): AiCopy {
   if (input.availability === "made_to_order") {
     reasonPool.push("Изготавливается на заказ специально под вас.");
   } else if (input.availability === "in_stock") {
-    reasonPool.push("В наличии и готово к отправке.");
+    reasonPool.push("Товар в наличии.");
   }
   if (input.materials)
     reasonPool.push(`Сделано из: ${input.materials.trim()}.`);
   if (input.size) reasonPool.push(`Размер: ${input.size.trim()}.`);
   if (input.deliveryDetails)
-    reasonPool.push(`Есть доставка: ${input.deliveryDetails.trim()}.`);
+    reasonPool.push(`Условия получения: ${input.deliveryDetails.trim()}`);
   reasonPool.push("Можно задать вопросы продавцу перед заказом.");
   const reasons = reasonPool.slice(0, 3);
 
@@ -70,10 +70,16 @@ export function fallbackCopy(input: GenerateInput): AiCopy {
       answer: input.deliveryDetails.trim(),
     });
   }
-  while (faq.length < 3) {
+  if (faq.length < 3) {
     faq.push({
       question: "Можно задать вопрос перед покупкой?",
       answer: "Конечно — напишите продавцу, и он ответит на любые вопросы.",
+    });
+  }
+  if (faq.length < 3) {
+    faq.push({
+      question: "Как уточнить условия получения?",
+      answer: "Обсудите с продавцом удобный способ получения перед заказом.",
     });
   }
 

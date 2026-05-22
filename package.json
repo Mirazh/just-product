@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
+    "eval:copy": "node scripts/eval-copy.mjs",
     "review:install": "git config --local core.hooksPath .githooks",
     "review:staged": "node scripts/review-staged.mjs",
     "review:resume": "node scripts/review-staged.mjs --resume",
@@ -44,6 +45,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "jiti": "2.7.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

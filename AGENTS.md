@@ -35,6 +35,19 @@ landing pricing block is UI-only. Don't overbuild beyond MVP scope.
 - `npm run dev` · `npm run build` · `npm run lint` · `npm run type-check`
 - Run `type-check` + `build` before claiming work is done.
 
+## Verification and AI-generated content
+- Capture the failing input or user action when fixing a reproducible bug.
+  Add a regression test when it reliably distinguishes the broken and fixed behavior.
+- Use the seller's fields as the source of truth for prices, units, materials,
+  availability and delivery terms. Leave missing details open or direct the buyer to the seller.
+- For changes to the prompt, model selection, copy schema or fallback, run
+  `npm run eval:copy` and report which cases changed. Verify model-quality claims
+  with a live `--provider openai` or `--provider codex` run on the affected cases.
+  Report the observed source (`ai`, `codex`, `fallback`). Fallback verifies recovery.
+- For public page changes, exercise the affected buyer action at a mobile viewport.
+  For seller controls, exercise the affected action in the dashboard. Report what
+  you exercised and any remaining gap.
+
 ## Stack (newer than you may assume)
 - **Next.js 16** (App Router, Turbopack) + **React 19** + strict **TypeScript**.
 - **Tailwind v4** — no `tailwind.config`; theme tokens live in `src/app/globals.css`.
