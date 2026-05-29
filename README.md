@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vitrine — AI Product Page Generator
 
-## Getting Started
+MVP SaaS для продавцов из Instagram и хендмейд-мастеров: за пару минут создаётся
+красивая мобильная страница одного товара, которую можно отправить покупателю
+ссылкой в Direct, WhatsApp или Telegram.
 
-First, run the development server:
+Это **не** магазин: нет корзины, оплаты и склада — только генератор красивой
+ссылки на товар.
+
+## Стек
+
+- **Next.js 16** (App Router) + **React 19** + **TypeScript**
+- **Tailwind CSS v4** + **shadcn/ui** (на Base UI) + **lucide-react** + **framer-motion**
+- **Supabase** — auth (email/password), Postgres, Storage (фото товаров)
+- **Vercel AI SDK** (`ai` + `@ai-sdk/openai`) — генерация текста, со сменным провайдером
+- **react-hook-form** + **zod** — формы и валидация
+- **sonner** — тосты
+
+Интерфейс на русском; структура i18n (`src/lib/i18n`) позволяет добавить другие
+языки. Дизайн mobile-first, премиальный boutique-стиль.
+
+## Быстрый старт
 
 ```bash
+npm install
+cp .env.local.example .env.local   # затем заполните переменные (см. ниже)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Лендинг `/` и демо публичной страницы `/demo` работают **без всякой
+> настройки** — можно сразу оценить дизайн. Для входа, кабинета и реальных
+> страниц товаров нужен настроенный Supabase (ниже).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Настройка Supabase
 
-## Learn More
+1. Создайте проект на [supabase.com](https://supabase.com) (бесплатного тарифа достаточно; хорошо работает с Vercel).
+2. **SQL Editor** → вставьте и выполните содержимое `supabase/migrations/0001_init.sql`.
+   Это создаст таблицы (`profiles`, `products`, `product_images`), RLS-политики,
+   триггеры (профиль при регистрации, `updated_at`) и публичный Storage-бакет
+   `product-images` с политиками загрузки.
+3. **Project Settings → API** → скопируйте `Project URL` и `anon public` ключ в `.env.local`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=...
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+   ```
+4. (Опционально, для удобной разработки) **Authentication → Providers → Email** →
+   отключите «Confirm email», чтобы после регистрации сразу появлялась сессия.
+   Если оставить включённым — после регистрации придёт письмо, а ссылка ведёт на
+   `/auth/callback`.
 
-To learn more about Next.js, take a look at the following resources:
+## OpenAI (опционально)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Кнопка «Сгенерировать текст» работает и **без** ключа: тогда текст собирается из
+детерминированного шаблона по данным формы (ничего не выдумывается). Для «настоящей»
+генерации добавьте в `.env.local`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+OPENAI_API_KEY=sk-...
+# OPENAI_MODEL=gpt-4o-mini            # по умолчанию gpt-4o-mini
+# OPENAI_BASE_URL=https://api.openai.com/v1   # любой OpenAI-совместимый endpoint
+```
 
-## Deploy on Vercel
+Провайдер сменный: укажите `OPENAI_BASE_URL` на совместимый сервис — остальной
+код не меняется.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Команды
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Команда | Действие |
+| --- | --- |
+| `npm run dev` | Дев-сервер с hot reload |
+| `npm run build` | Прод-сборка |
+| `npm run start` | Запуск собранного приложения |
+| `npm run lint` | ESLint |
+| `npm run type-check` | Проверка типов (`tsc --noEmit`) |
+
+## Структура
+
+```
+src/
+├─ app/
+│  ├─ page.tsx                       # лендинг
+│  ├─ demo/                          # статическое демо публичной страницы
+│  ├─ sign-in, sign-up               # авторизация
+│  ├─ auth/callback                  # подтверждение email
+│  ├─ dashboard/                     # кабинет: список, create, products/[id]/edit
+│  └─ p/[slug]/                      # ПУБЛИЧНАЯ страница товара
+├─ components/
+│  ├─ ui/                            # shadcn/ui
+│  ├─ landing/                       # секции лендинга
+│  ├─ product/                       # ProductPageView + carousel/share/contact
+│  ├─ dashboard/                     # карточки, форма, загрузчик фото, удаление
+│  └─ auth/                          # форма входа/регистрации
+├─ lib/
+│  ├─ supabase/                      # клиенты (server/client/proxy) + storage
+│  ├─ ai/                            # zod-схема, промпт, генерация + fallback
+│  ├─ validations/                   # zod-схемы форм
+│  ├─ i18n/                          # ru (активный) + en (заготовка)
+│  ├─ data/products.ts               # серверные выборки
+│  └─ slug.ts, contact.ts, site.ts, constants.ts
+├─ server/actions/                   # server actions: auth, products (CRUD), generate
+├─ types/                            # типы БД и приложения
+└─ proxy.ts                          # обновление сессии Supabase + guard /dashboard
+```
+
+## Поток для продавца
+
+Регистрация → создание товара (фото + детали) → «Сгенерировать текст» →
+«Опубликовать» → копирование публичной ссылки → отправка покупателю →
+покупатель открывает `/p/<slug>` и жмёт «Написать продавцу».
+
+## Деплой на Vercel
+
+1. Импортируйте репозиторий в Vercel.
+2. Добавьте те же переменные окружения (включая `NEXT_PUBLIC_SITE_URL` с вашим доменом).
+3. В Supabase добавьте домен в **Authentication → URL Configuration** (Redirect URLs:
+   `https://<домен>/auth/callback`).
+
+## Намеренно не реализовано (вне рамок MVP)
+
+Корзина, оплата товара, склад, мультишаблоны, кастомные домены, аналитика,
+подписки, интеграция с Instagram API. Блок тарифов на лендинге — только UI.

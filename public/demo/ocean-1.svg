@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="bg1" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#fff7df"/>
+      <stop offset="14%" stop-color="#d9b878"/>
+      <stop offset="17%" stop-color="#ede2c9"/>
+      <stop offset="24%" stop-color="#5b777c"/>
+      <stop offset="34%" stop-color="#233e45"/>
+      <stop offset="40%" stop-color="#d9b878"/>
+      <stop offset="48%" stop-color="#22343a"/>
+      <stop offset="62%" stop-color="#10252b"/>
+      <stop offset="70%" stop-color="#caa45d"/>
+      <stop offset="82%" stop-color="#f5e4bf"/>
+      <stop offset="100%" stop-color="#1c3438"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="42%" r="70%">
+      <stop offset="60%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bg1)"/>
+  <rect width="800" height="1000" fill="url(#vignette)"/>
+
+  <!-- clock -->
+  <g transform="translate(400,430)">
+    <circle r="232" fill="#0c1f24" stroke="#d7b56d" stroke-width="16"/>
+    <circle r="232" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+    <circle cx="0" cy="0" r="10" fill="#d7b56d"/>
+    <!-- hour numbers -->
+    <text x="0" y="-176" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#f3ead2">12</text>
+    <text x="176" y="14" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#f3ead2">3</text>
+    <text x="0" y="200" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#f3ead2">6</text>
+    <text x="-176" y="14" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#f3ead2">9</text>
+    <!-- hands -->
+    <line x1="0" y1="0" x2="92" y2="-92" stroke="#f7f1e8" stroke-width="9" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="-150" y2="40" stroke="#f7f1e8" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

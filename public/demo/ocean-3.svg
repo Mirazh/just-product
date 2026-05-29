@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="bg3" cx="62%" cy="58%" r="80%">
+      <stop offset="0%" stop-color="#1a3036"/>
+      <stop offset="42%" stop-color="#12272d"/>
+      <stop offset="100%" stop-color="#070f13"/>
+    </radialGradient>
+    <linearGradient id="vein" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5e4bf"/>
+      <stop offset="50%" stop-color="#d7b56d"/>
+      <stop offset="100%" stop-color="#8a6a2f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg3)"/>
+  <g stroke="url(#vein)" fill="none" stroke-linecap="round" opacity="0.9">
+    <path d="M120 80 C 260 240, 220 380, 360 470 S 560 620, 520 820" stroke-width="10"/>
+    <path d="M200 60 C 320 220, 300 360, 430 460" stroke-width="4" opacity="0.7"/>
+    <path d="M60 520 C 220 540, 320 660, 360 860" stroke-width="5" opacity="0.6"/>
+    <path d="M540 120 C 600 320, 520 520, 660 700" stroke-width="6" opacity="0.5"/>
+  </g>
+  <circle cx="360" cy="470" r="6" fill="#fff7df"/>
+  <circle cx="520" cy="820" r="5" fill="#f5e4bf" opacity="0.8"/>
+</svg>
