@@ -3,3 +3,61 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
+
+# Project guide (Vitrine)
+
+`CLAUDE.md` imports this file. These instructions override defaults.
+
+## Communication & git
+- **Reply to the user in Russian.** App UI is Russian too (English is a future locale).
+- **Never `git push`** — the user pushes manually.
+- **Ask before each `git commit`**; if on `main`, branch first (e.g. `feat/...`).
+- Commit messages: conventional, English subject; end with the Co-Authored-By trailer.
+
+## What this is
+**Vitrine** — an MVP SaaS where Instagram / handmade sellers generate one shareable
+single-product page. NOT a shop: no cart, checkout, inventory, or analytics. The
+landing pricing block is UI-only. Don't overbuild beyond MVP scope.
+
+## Commands (npm)
+- `npm run dev` · `npm run build` · `npm run lint` · `npm run type-check`
+- Run `type-check` + `build` before claiming work is done.
+
+## Stack (newer than you may assume)
+- **Next.js 16** (App Router, Turbopack) + **React 19** + strict **TypeScript**.
+- **Tailwind v4** — no `tailwind.config`; theme tokens live in `src/app/globals.css`.
+- **shadcn/ui is built on Base UI, NOT Radix:**
+  - Use the `render` prop, not `asChild` (e.g. `<DialogTrigger render={<Button/>}>`).
+  - `Select`: pass `items={[{value,label}]}` + `value` + `onValueChange`; the label shows
+    via `items`. No Radix-style item `placeholder`.
+  - Default button is small (`h-8`); override with `className="h-11"` for CTAs.
+- **zod v4**: top-level `z.email()`, `z.url()` (not `z.string().email()`).
+- Edge guard is `src/proxy.ts` (Next 16 renamed `middleware` → `proxy`).
+
+## Architecture
+- `src/app` routes · `src/components` (ui/landing/product/dashboard/auth) · `src/lib`
+  (supabase, ai, validations, i18n, helpers) · `src/server/actions` · `src/types`.
+- **Supabase** via `@supabase/ssr` (`lib/supabase/*`). `isSupabaseConfigured` lets `/` and
+  `/demo` render with NO backend — never instantiate the client at module top level on
+  public routes. Auth/DB/Storage need env vars + `supabase/migrations/0001_init.sql`.
+- **Product CRUD** = server actions (`server/actions/products.ts`). Photos upload from the
+  browser straight to Storage (`form/image-uploader.tsx`); only URLs pass through actions.
+- **AI copy** = Vercel AI SDK `generateObject` + zod (`lib/ai/`). No `OPENAI_API_KEY` (or any
+  error) → deterministic template (`lib/ai/fallback.ts`); never throws. `OPENAI_BASE_URL` swaps provider.
+- **Public page**: `app/p/[slug]` and `app/demo` share `product-page-view.tsx` (a `ProductView`).
+  This page is the product's reason to exist — keep it premium.
+- **i18n** `lib/i18n`: `ru.ts` is active and defines the dictionary shape; `en.ts` mirrors it.
+- Slugs: `lib/slug.ts` transliterates Cyrillic + adds a random suffix.
+
+## Gotchas (learned the hard way)
+- **DB row types MUST be `type` aliases, not `interface`** (`src/types/database.ts`). Interfaces
+  fail supabase-js's `GenericSchema` constraint and silently degrade every query to `never`.
+  Tables also need `Relationships: []`; schema needs `CompositeTypes`.
+- Product photos use plain `<img>` on purpose (dynamic Supabase hosts); the
+  `@next/next/no-img-element` rule is off in `eslint.config.mjs` — don't re-add disables.
+- Russian needs Cyrillic fonts: body **Inter**, headings **Playfair Display** (`layout.tsx`).
+- `params`/`searchParams` are Promises; `cookies()` is async.
+
+## Style
+Warm boutique/handmade: cream bg, stone text, amber accent, soft `rounded-3xl` cards, serif
+headings, mobile-first (centered `max-w-md` column that also reads on desktop). Match it.
