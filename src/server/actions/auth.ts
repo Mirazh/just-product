@@ -50,13 +50,21 @@ export async function signUpAction(
     return { error: parsed.error.issues[0]?.message ?? "Проверьте поля" };
   }
 
-  const origin = (await headers()).get("origin") ?? "";
+  // emailRedirectTo MUST be an absolute URL — the `origin` header can be empty
+  // in a Server Action, which would make it a relative path and Supabase rejects
+  // it ("Invalid path specified in request URL"). Fall back to the site URL.
+  const headerOrigin = (await headers()).get("origin");
+  const base = (
+    headerOrigin ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "http://localhost:3000"
+  ).replace(/\/$/, "");
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+    options: { emailRedirectTo: `${base}/auth/callback` },
   });
 
   if (error) {

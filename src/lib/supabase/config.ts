@@ -6,7 +6,23 @@
  * zero backend setup. Auth/dashboard/public pages check this and degrade
  * gracefully instead of crashing.
  */
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+/**
+ * Normalize the project URL to the base origin. Tolerates common copy-paste
+ * mistakes: surrounding whitespace, a trailing slash, or a service path suffix
+ * like `/rest/v1` (the Data API URL) — any of which would otherwise produce a
+ * malformed request and a Supabase "Invalid path specified in request URL".
+ */
+function normalizeUrl(url: string | undefined): string | undefined {
+  if (!url) return url;
+  return url
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/(rest|auth|storage|realtime)\/v1\/?$/, "");
+}
+
+export const SUPABASE_URL = normalizeUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+export const SUPABASE_ANON_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
