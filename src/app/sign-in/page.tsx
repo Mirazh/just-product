@@ -9,13 +9,13 @@ export const metadata: Metadata = { title: "Вход" };
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirect?: string }>;
+  searchParams: Promise<{ redirect?: string; error?: string }>;
 }) {
-  const { redirect } = await searchParams;
+  const { redirect, error } = await searchParams;
   return (
     <AuthShell>
       {isSupabaseConfigured ? (
-        <AuthForm mode="sign-in" redirectTo={redirect} />
+        <AuthForm mode="sign-in" redirectTo={redirect} initialError={error} />
       ) : (
         <SetupNotice />
       )}

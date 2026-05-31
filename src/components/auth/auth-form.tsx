@@ -11,18 +11,20 @@ import {
   signUpAction,
   type AuthState,
 } from "@/server/actions/auth";
-
-const initialState: AuthState = {};
+import { GoogleAuthButton } from "./google-auth-button";
 
 export function AuthForm({
   mode,
   redirectTo,
+  initialError,
 }: {
   mode: "sign-in" | "sign-up";
   redirectTo?: string;
+  initialError?: string;
 }) {
   const isSignUp = mode === "sign-up";
   const action = isSignUp ? signUpAction : signInAction;
+  const initialState: AuthState = initialError ? { error: initialError } : {};
   const [state, formAction, isPending] = useActionState(action, initialState);
 
   return (
@@ -36,6 +38,14 @@ export function AuthForm({
             ? "Пара минут — и можно создавать страницы товаров."
             : "Войдите, чтобы управлять страницами товаров."}
         </p>
+      </div>
+
+      <GoogleAuthButton redirectTo={redirectTo} />
+
+      <div className="my-5 flex items-center gap-3 text-xs text-stone-400">
+        <span className="h-px flex-1 bg-stone-200" />
+        или
+        <span className="h-px flex-1 bg-stone-200" />
       </div>
 
       <form action={formAction} className="space-y-4">
