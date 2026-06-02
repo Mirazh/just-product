@@ -42,8 +42,9 @@ landing pricing block is UI-only. Don't overbuild beyond MVP scope.
   public routes. Auth/DB/Storage need env vars + `supabase/migrations/0001_init.sql`.
 - **Product CRUD** = server actions (`server/actions/products.ts`). Photos upload from the
   browser straight to Storage (`form/image-uploader.tsx`); only URLs pass through actions.
-- **AI copy** = Vercel AI SDK `generateObject` + zod (`lib/ai/`). No `OPENAI_API_KEY` (or any
-  error) → deterministic template (`lib/ai/fallback.ts`); never throws. `OPENAI_BASE_URL` swaps provider.
+- **AI copy** uses Vercel AI SDK `generateObject` + zod when `OPENAI_API_KEY` is set.
+  In development, `LOCAL_CODEX_ENABLED=true` selects the local Codex CLI when the key is absent.
+  An unavailable generator falls back to `lib/ai/fallback.ts`. `OPENAI_BASE_URL` swaps the API provider.
 - **Public page**: `app/p/[slug]` and `app/demo` share `product-page-view.tsx` (a `ProductView`).
   This page is the product's reason to exist — keep it premium.
 - **i18n** `lib/i18n`: `ru.ts` is active and defines the dictionary shape; `en.ts` mirrors it.

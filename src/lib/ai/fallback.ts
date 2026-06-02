@@ -3,8 +3,8 @@ import type { AiCopy } from "./schema";
 import type { GenerateInput } from "./prompt";
 
 /**
- * Deterministic copy built only from the seller's input — used when no
- * OPENAI_API_KEY is configured, or if an AI call fails. Invents nothing: every
+ * Deterministic copy built only from the seller's input when the configured
+ * generator is unavailable. Invents nothing: every
  * line is derived from a field the seller actually filled, with neutral
  * fallbacks otherwise. Lets the full create -> publish flow work without a key.
  */

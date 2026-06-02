@@ -76,23 +76,30 @@ export function ProductForm({
 
   async function onGenerate() {
     setGenerating(true);
-    const res = await generateCopyAction(getValues());
-    setGenerating(false);
-
-    if (res.error) {
-      toast.error(res.error);
-      return;
-    }
-    if (res.copy) {
+    try {
+      const res = await generateCopyAction(getValues());
+      if ("error" in res) {
+        toast.error(res.error);
+        return;
+      }
       setAiCopy(res.copy);
       if (res.copy.title) {
         setValue("title", res.copy.title, { shouldValidate: true });
       }
-      toast.success(
-        res.source === "ai"
-          ? "Текст сгенерирован"
-          : "Текст собран по шаблону (ключ OpenAI не задан)",
-      );
+      const messages = {
+        ai: "Текст сгенерирован",
+        codex: "Текст сгенерирован через Codex",
+        fallback: "Текст собран по шаблону",
+      };
+      if (res.fallbackReason) {
+        toast.warning(messages[res.source], { description: res.fallbackReason });
+      } else {
+        toast.success(messages[res.source]);
+      }
+    } catch {
+      toast.error("Не удалось сгенерировать текст. Попробуйте ещё раз.");
+    } finally {
+      setGenerating(false);
     }
   }
 

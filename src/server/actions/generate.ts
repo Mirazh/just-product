@@ -1,15 +1,10 @@
 "use server";
 
-import { generateProductCopy } from "@/lib/ai/generate";
+import { generateProductCopy, type GenerateResult } from "@/lib/ai/generate";
 import type { GenerateInput } from "@/lib/ai/prompt";
 import { createClient } from "@/lib/supabase/server";
-import type { AiCopy } from "@/types/product";
 
-export type GenerateActionResult = {
-  error?: string;
-  copy?: AiCopy;
-  source?: "ai" | "fallback";
-};
+export type GenerateActionResult = GenerateResult | { error: string };
 
 /** Loose shape accepted from the form (all fields optional strings). */
 export type GenerateFields = {
@@ -60,8 +55,7 @@ export async function generateCopyAction(
   };
 
   try {
-    const { copy, source } = await generateProductCopy(input);
-    return { copy, source };
+    return await generateProductCopy(input);
   } catch (error) {
     console.error("[generate] action failed:", error);
     return { error: "Не удалось сгенерировать текст. Попробуйте ещё раз." };
