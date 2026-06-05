@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "review:install": "git config --local core.hooksPath .githooks",
+    "review:staged": "node scripts/review-staged.mjs",
+    "review:resume": "node scripts/review-staged.mjs --resume",
+    "review:smoke": "node scripts/review-smoke.mjs",
+    "review:test": "node --test scripts/review-staged.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.67",
@@ -32,6 +37,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@next/env": "16.2.6",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node scripts/review-staged.mjs --commit

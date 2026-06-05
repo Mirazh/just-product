@@ -1,6 +1,7 @@
 import "server-only";
 import { generateObject } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
+import { models } from "../../../ai-models.config.mjs";
 import { aiCopySchema, type AiCopy } from "./schema";
 import { buildPrompt, SYSTEM_PROMPT, type GenerateInput } from "./prompt";
 import { fallbackCopy } from "./fallback";
@@ -48,7 +49,7 @@ export async function generateProductCopy(
     });
 
     const { object } = await generateObject({
-      model: openai(process.env.OPENAI_MODEL || "gpt-4o-mini"),
+      model: openai(process.env.OPENAI_MODEL?.trim() || models.OPENAI_MODEL),
       schema: aiCopySchema,
       system: SYSTEM_PROMPT,
       prompt: buildPrompt(input),

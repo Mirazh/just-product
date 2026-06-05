@@ -11,8 +11,20 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Communication & git
 - **Reply to the user in Russian.** App UI is Russian too (English is a future locale).
 - **Never `git push`** — the user pushes manually.
-- **Ask before each `git commit`**; if on `main`, branch first (e.g. `feat/...`).
+- **Ask before each new commit.** If on `main`, branch first (e.g. `feat/...`).
+  Approval covers review fixes and retries of that same commit.
 - Commit messages: conventional, English subject; end with the Co-Authored-By trailer.
+- Use the versioned pre-commit hook. If the clone has no active hooks path yet,
+  run `npm run review:install` or use `git -c core.hooksPath=.githooks commit`
+  for the approved commit. Never bypass the review.
+- On `REVIEW_BLOCKED`, read the findings, fix the blockers, verify the fix,
+  stage only the intended changes (preserve partial staging), then retry the same commit.
+- On `REVIEW_NEEDS_HUMAN` (fourth blocking return), stop editing and retrying.
+  Show the developer the outstanding findings, summarize fixes already attempted,
+  and ask how to proceed. Run `npm run review:resume` only after their explicit
+  decision to continue. The next commit must pass review again.
+- On `REVIEW_ERROR`, diagnose the technical failure before retrying. It does
+  not count as a rejection. Report the blocker if it cannot be resolved.
 
 ## What this is
 **Vitrine** — an MVP SaaS where Instagram / handmade sellers generate one shareable
